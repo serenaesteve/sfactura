@@ -1,0 +1,60 @@
+-- =====================================================================
+--  Migración 002 · cobros, envío por correo, proveedores que se recuerdan,
+--  facturas que se repiten y presupuestos
+-- =====================================================================
+
+-- El cobro y el envío no cambian la factura (que, emitida, no se toca):
+-- son su seguimiento. La fecha del cobro va en claro, como la de la factura,
+-- para poder sumar lo que te deben; a quién se envió, cifrado.
+añadir a facturas cobrada_en fecha
+añadir a facturas enviada_en fechahora
+añadir a facturas envio texto                -- cifrado: a quién y cuándo se envió
+
+-- El servidor de correo de salida de cada cuenta (cifrado con su clave)
+añadir a usuarios correo_envio texto
+
+-- Lo que sfactura aprende de un proveedor al confirmar uno de sus gastos:
+-- su nombre bien escrito, la categoría, el concepto y la parte deducible.
+-- «clave» es una huella del NIF con la clave de la cuenta (HMAC): permite
+-- encontrarlo sin guardar el NIF en claro.
+crear tabla proveedores {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  clave       texto(64) obligatorio
+  datos       texto obligatorio              -- cifrado
+  veces       entero = 1
+  usado_en    fechahora
+  unico (usuario_id, clave)
+}
+indexar proveedores (usuario_id)
+
+-- Una factura que se repite: cada mes, trimestre o año se prepara un
+-- borrador con estos datos para revisarlo y emitirlo.
+crear tabla recurrentes {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  cada        texto(10) obligatorio comprobar cada en ["mes", "trimestre", "año"]
+  proxima     fecha obligatorio
+  activa      logico = verdadero
+  datos       texto obligatorio              -- cifrado: cliente, líneas, retención, notas…
+  creado_en   fechahora
+}
+indexar recurrentes (usuario_id)
+
+-- Presupuestos: numerados por año (P2026-001), se cambian cuanto haga falta
+-- y, aceptados, pasan a ser un borrador de factura.
+crear tabla presupuestos {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  anio        entero obligatorio
+  numero      entero obligatorio
+  fecha       fecha obligatorio
+  estado      texto(10) obligatorio comprobar estado en ["abierto", "aceptado", "rechazado"]
+  cliente_id  entero -> clientes(id) al borrar anular
+  factura_id  entero -> facturas(id) al borrar anular
+  datos       texto obligatorio              -- cifrado
+  creado_en   fechahora
+  cambiado_en fechahora
+  unico (usuario_id, anio, numero)
+}
+indexar presupuestos (usuario_id)

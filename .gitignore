@@ -1,0 +1,7 @@
+datos/
+__pycache__/
+*.pyc
+pruebas/capturas/
+
+# Notas personales, no van al repositorio
+publicacion-linkedin.md

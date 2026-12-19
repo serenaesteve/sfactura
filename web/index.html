@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>sfactura · Tus gastos entran solos, tus facturas salen en segundos</title>
+  <meta name="description" content="Haz una foto a tus tiques y facturas de gasto y la IA los lee. Emite tus facturas con VeriFactu en segundos, incluso escribiéndolas en una frase. Con el resumen del trimestre para el 303 y el 130.">
+  <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1f24" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="sfactura · Tus gastos entran solos, tus facturas salen en segundos">
+  <meta property="og:description" content="Fotografía tus tiques y la IA los lee. Emite facturas con VeriFactu desde una frase. Resumen del trimestre para el 303 y el 130.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://sfactura.serenaesteve.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="sfactura: un tique escaneado por la IA y una factura emitida.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fuentes/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/sfactura.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="salto" href="#vista">Saltar al contenido</a>
+
+  <div class="arranque" id="arranque" role="status">
+    <img src="/favicon.svg" alt="" width="40" height="40">
+    <span class="oculto">Abriendo sfactura…</span>
+  </div>
+
+  <!-- ── sin sesión ─────────────────────────────────────────────── -->
+  <main class="acceso" id="acceso" hidden>
+    <section class="acceso-portada" aria-labelledby="portada-titulo">
+      <a class="marca marca-grande" href="/"><img src="/favicon.svg" alt="" width="32" height="32"><span>sfactura</span></a>
+      <h1 id="portada-titulo">Tus gastos <em>entran</em> solos.<br>Tus facturas <em class="sale">salen</em> en segundos.</h1>
+      <p class="portada-sub">Haz una foto al tique y la IA lo lee: proveedor, NIF, IVA y total, comprobados. Para facturar, escribe lo que has hecho en una frase. Al final del trimestre, el 303 y el 130 ya están hechos.</p>
+      <div class="demo" aria-hidden="true">
+        <div class="demo-tique">
+          <div class="demo-linea l1"></div><div class="demo-linea l2"></div><div class="demo-linea l3"></div>
+          <div class="demo-fila"><span></span><b>49,44</b></div>
+          <div class="demo-fila"><span></span><b>10,38</b></div>
+          <div class="demo-fila total"><span></span><b>59,82</b></div>
+          <div class="demo-escaner"></div>
+        </div>
+        <ul class="demo-campos">
+          <li style="--i:0"><span>Proveedor</span><b>Combustibles del Saler S.L.</b></li>
+          <li style="--i:1"><span>NIF</span><b class="mono">B98765431</b></li>
+          <li style="--i:2"><span>IVA 21 %</span><b class="mono">10,38 €</b></li>
+          <li style="--i:3"><span>Total</span><b class="mono">59,82 €</b></li>
+        </ul>
+      </div>
+      <ul class="portada-puntos">
+        <li><b>IA en este servidor.</b> Tus facturas no salen a otras empresas.</li>
+        <li><b>Cifrado por cuenta.</b> Ni quien gestiona el servidor puede leerlas.</li>
+        <li><b>VeriFactu.</b> Numeración correlativa, huella encadenada y QR en cada factura.</li>
+      </ul>
+    </section>
+
+    <div class="acceso-caja">
+      <form class="form-acceso" id="form-entrar" novalidate aria-labelledby="titulo-entrar">
+        <h2 id="titulo-entrar">Entra en sfactura</h2>
+        <label class="campo"><span class="campo-etq">Correo</span><input class="entrada" name="correo" type="email" autocomplete="email" inputmode="email" required></label>
+        <label class="campo"><span class="campo-etq">Contraseña</span><input class="entrada" name="contrasena" type="password" autocomplete="current-password" required></label>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton boton-principal boton-ancho" type="submit">Entrar</button>
+        <p class="acceso-cambio" id="cambio-registro">¿Aún no tienes cuenta? <button type="button" class="enlace" id="ir-registro">Crear una gratis</button></p>
+        <p class="acceso-cambio"><button type="button" class="enlace" id="ir-recuperar">He olvidado la contraseña</button></p>
+      </form>
+
+      <form class="form-acceso" id="form-registro" novalidate hidden aria-labelledby="titulo-registro">
+        <h2 id="titulo-registro">Crea tu cuenta</h2>
+        <p class="acceso-sub">Tus facturas se guardan cifradas con tu contraseña.</p>
+        <label class="campo"><span class="campo-etq">Tu nombre</span><input class="entrada" name="nombre" autocomplete="name" maxlength="80" required></label>
+        <label class="campo"><span class="campo-etq">Correo</span><input class="entrada" name="correo" type="email" autocomplete="email" inputmode="email" required></label>
+        <label class="campo"><span class="campo-etq">Contraseña</span><input class="entrada" name="contrasena" type="password" autocomplete="new-password" minlength="8" required>
+          <small>8 caracteres como mínimo.</small></label>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton boton-principal boton-ancho" type="submit">Crear cuenta</button>
+        <p class="acceso-cambio">¿Ya tienes cuenta? <button type="button" class="enlace" data-ir-entrar>Entrar</button></p>
+      </form>
+
+      <form class="form-acceso" id="form-recuperar" novalidate hidden aria-labelledby="titulo-recuperar">
+        <h2 id="titulo-recuperar">Recupera tu cuenta</h2>
+        <p class="acceso-sub">Tus datos están cifrados: sin la contraseña solo se abren con la clave de recuperación que te dimos al crear la cuenta.</p>
+        <label class="campo"><span class="campo-etq">Correo</span><input class="entrada" name="correo" type="email" autocomplete="email" inputmode="email" required></label>
+        <label class="campo"><span class="campo-etq">Clave de recuperación</span><input class="entrada mono" name="rescate" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required></label>
+        <label class="campo"><span class="campo-etq">Contraseña nueva</span><input class="entrada" name="nueva" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="aviso-form" role="alert" hidden></p>
+        <button class="boton boton-principal boton-ancho" type="submit">Poner la contraseña nueva</button>
+        <p class="acceso-cambio"><button type="button" class="enlace" data-ir-entrar>Volver a entrar</button></p>
+      </form>
+      <p class="acceso-pie"><a href="/privacidad.html">Privacidad</a> · Cálculos orientativos: revisa tus impuestos con tu gestoría.</p>
+    </div>
+  </main>
+
+  <!-- ── con sesión ─────────────────────────────────────────────── -->
+  <div class="app" id="app" hidden>
+    <header class="cabecera">
+      <a class="marca" href="#/" aria-label="sfactura, el trimestre"><img src="/favicon.svg" alt="" width="26" height="26"><span>sfactura</span></a>
+      <nav class="secciones" aria-label="Secciones">
+        <a href="#/" data-seccion="trimestre">Trimestre</a>
+        <a href="#/gastos" data-seccion="gastos">Gastos <span class="cuenta-pendientes" id="pendientes" hidden></span></a>
+        <a href="#/facturas" data-seccion="facturas">Facturas</a>
+        <a href="#/presupuestos" data-seccion="presupuestos">Presupuestos</a>
+        <a href="#/clientes" data-seccion="clientes">Clientes</a>
+      </nav>
+      <div class="cabecera-acciones">
+        <button class="boton boton-suave" type="button" id="boton-subir"><span class="entra-punto" aria-hidden="true"></span>Subir gasto</button>
+        <a class="boton boton-principal" href="#/facturas/nueva" id="boton-nueva"><span class="sale-punto" aria-hidden="true"></span>Nueva factura</a>
+        <div class="menu-cuenta">
+          <button class="avatar" type="button" id="boton-cuenta" aria-haspopup="menu" aria-expanded="false" aria-label="Tu cuenta"></button>
+          <div class="menu" id="menu-cuenta" role="menu" hidden>
+            <p class="menu-quien" id="menu-quien"></p>
+            <a role="menuitem" href="#/ajustes">Ajustes y datos fiscales</a>
+            <button role="menuitem" type="button" id="boton-tema">Tema oscuro</button>
+            <button role="menuitem" type="button" id="boton-salir">Salir</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="vista" id="vista" tabindex="-1"></main>
+
+    <nav class="barra-movil" aria-label="Secciones">
+      <a href="#/" data-seccion="trimestre"><span class="ico" data-icono="trimestre"></span>Trimestre</a>
+      <a href="#/gastos" data-seccion="gastos"><span class="ico" data-icono="gasto"></span>Gastos</a>
+      <a href="#/camara" class="barra-camara" aria-label="Fotografiar un gasto"><span class="ico" data-icono="camara"></span></a>
+      <a href="#/facturas" data-seccion="facturas"><span class="ico" data-icono="factura"></span>Facturas</a>
+      <a href="#/ajustes" data-seccion="ajustes"><span class="ico" data-icono="ajustes"></span>Ajustes</a>
+    </nav>
+
+    <p class="oculto" id="anuncio" aria-live="polite"></p>
+    <input type="file" id="archivos" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+    <div class="soltar" id="soltar" hidden><div><span class="ico" data-icono="subir"></span><p>Suelta aquí tus facturas de gasto</p><small>PDF o fotos · la IA las lee una a una</small></div></div>
+  </div>
+
+  <dialog class="modal" id="modal-confirmar" aria-labelledby="confirmar-titulo">
+    <form method="dialog">
+      <h2 id="confirmar-titulo"></h2>
+      <p id="confirmar-texto"></p>
+      <div class="modal-botones">
+        <button class="boton boton-suave" value="no">Cancelar</button>
+        <button class="boton boton-peligro" value="si" id="confirmar-si"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="modal" aria-labelledby="modal-titulo"></dialog>
+</body>
+</html>

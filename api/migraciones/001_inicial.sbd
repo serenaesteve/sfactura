@@ -1,0 +1,113 @@
+-- =====================================================================
+--  Migración 001 · sfactura: cuentas, clientes, facturas, gastos y VeriFactu
+-- =====================================================================
+--  Los datos de cada cuenta van cifrados con su propia clave de datos
+--  (AES-256-GCM): el perfil fiscal, los clientes, el contenido de cada factura
+--  y de cada gasto, lo leído en los documentos y los propios archivos (en
+--  disco, fuera de la base). Esa clave no está aquí en claro: se guarda
+--  envuelta con la contraseña, con la clave de recuperación y con cada sesión.
+--  En claro queda solo lo que hace falta para ordenar y numerar: fechas,
+--  estados, la serie y el número de las facturas y las huellas de VeriFactu.
+--  Las horas van en Europe/Madrid; las pone el servidor como parámetro.
+-- =====================================================================
+
+crear tabla ajustes {
+  clave  texto clave
+  valor  texto obligatorio
+}
+
+crear tabla usuarios {
+  id               entero clave
+  correo           texto(120) unico obligatorio
+  nombre           texto(80) obligatorio comprobar longitud(nombre) >= 1
+  hash_contrasena  texto obligatorio
+  clave_contrasena texto obligatorio        -- clave de datos envuelta con la contraseña
+  clave_rescate    texto obligatorio        -- clave de datos envuelta con la clave de recuperación
+  perfil           texto                    -- cifrado: los datos fiscales del emisor y las preferencias
+  creado_en        fechahora
+  ultimo_acceso    fechahora
+}
+
+-- Se guarda la huella del token, nunca el token; «clave» es la clave de datos
+-- envuelta con el token, para poder leer la cuenta mientras dure la sesión.
+crear tabla sesiones {
+  token_hash  texto clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  clave       texto obligatorio
+  expira_en   fechahora obligatorio
+}
+indexar sesiones (usuario_id)
+
+crear tabla clientes {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  datos       texto obligatorio             -- cifrado: nombre, NIF, dirección, correo…
+  usado_en    fechahora
+  creado_en   fechahora
+}
+indexar clientes (usuario_id)
+
+-- Un documento subido (foto o PDF). El archivo y sus vistas previas están en
+-- disco, cifrados; aquí va lo leído (palabras con su sitio y el texto), cifrado.
+crear tabla archivos {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  nombre      texto obligatorio             -- cifrado
+  tipo        texto(10) obligatorio comprobar tipo en ["pdf", "imagen"]
+  bytes       entero obligatorio
+  paginas     entero = 1
+  lectura     texto                         -- cifrado
+  creado_en   fechahora
+}
+indexar archivos (usuario_id)
+
+--   estado: pendiente (subido, sin leer) · leyendo · revisar (leído, falta
+--   confirmarlo) · confirmado · error (no se pudo leer: se rellena a mano)
+crear tabla gastos {
+  id          entero clave
+  usuario_id  entero obligatorio -> usuarios(id) al borrar cascada
+  archivo_id  entero -> archivos(id) al borrar anular
+  estado      texto(12) obligatorio comprobar estado en ["pendiente", "leyendo", "revisar", "confirmado", "error"]
+  fecha       fecha                         -- la de la factura del gasto (para ordenar y por trimestres)
+  datos       texto obligatorio             -- cifrado
+  creado_en   fechahora
+  cambiado_en fechahora
+}
+indexar gastos (usuario_id)
+
+-- Una factura emitida no se cambia ni se borra (lo impide la app): se rectifica con otra.
+-- El número va por serie y año (A2026-0001); los borradores no tienen número.
+crear tabla facturas {
+  id           entero clave
+  usuario_id   entero obligatorio -> usuarios(id) al borrar cascada
+  estado       texto(10) obligatorio comprobar estado en ["borrador", "emitida"]
+  tipo         texto(2) obligatorio comprobar tipo en ["F1", "F2", "R1", "R4"]
+  serie        texto(10) = ""
+  anio         entero
+  numero       entero
+  fecha        fecha obligatorio
+  cliente_id   entero -> clientes(id) al borrar anular
+  rectifica_id entero -> facturas(id) al borrar anular
+  datos        texto obligatorio            -- cifrado: cliente (copia), líneas, totales, notas…
+  creado_en    fechahora
+  cambiado_en  fechahora
+  emitida_en   fechahora
+  unico (usuario_id, serie, anio, numero)
+}
+indexar facturas (usuario_id)
+
+-- VeriFactu: un registro de alta por factura emitida, encadenado al anterior de
+-- la misma cuenta por su huella (SHA-256). La huella va en claro (no deja ver
+-- nada de la factura y permite comprobar la cadena); los campos, cifrados.
+crear tabla registros {
+  id           entero clave
+  usuario_id   entero obligatorio -> usuarios(id) al borrar cascada
+  factura_id   entero obligatorio -> facturas(id) al borrar cascada
+  orden        entero obligatorio
+  huella       texto(64) obligatorio
+  anterior     texto(64) = ""
+  datos        texto obligatorio            -- cifrado: los campos de la huella
+  creado_en    fechahora
+  unico (usuario_id, orden)
+}
+indexar registros (usuario_id)

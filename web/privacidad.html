@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidad · sfactura</title>
+  <meta name="description" content="Qué datos guarda sfactura, cómo se cifran y cómo descargarlos o borrarlos.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/sfactura.css">
+  <style>
+    .texto { max-width: 68ch; margin: 0 auto; padding: var(--e7) var(--e5); display: grid; gap: var(--e4); }
+    .texto h1 { font-size: var(--t-2xl); } .texto h2 { font-size: var(--t-l); margin-top: var(--e4); }
+    .texto p, .texto li { color: var(--tinta-2); } .texto ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <main class="texto">
+    <a class="marca" href="/"><img src="/favicon.svg" alt="" width="26" height="26"><span>sfactura</span></a>
+    <h1>Privacidad</h1>
+    <p>sfactura guarda lo justo para que puedas llevar tus facturas y tus gastos, y lo guarda cifrado.</p>
+
+    <h2>Qué se guarda</h2>
+    <ul>
+      <li>Para entrar: tu correo, tu nombre, la huella de tu contraseña (nunca la contraseña) y las fechas de alta y último acceso.</li>
+      <li>Lo que metes tú: tus datos fiscales, tus clientes, tus facturas, tus gastos y los documentos que subes (fotos y PDF).</li>
+    </ul>
+
+    <h2>Cómo se protege</h2>
+    <ul>
+      <li>Cada cuenta tiene su propia clave. Con ella se cifra (AES-256-GCM) todo lo que metes, también los documentos. La clave solo se abre con tu contraseña o con tu clave de recuperación.</li>
+      <li>La IA que lee tus tiques funciona en el mismo servidor. Tus documentos no se envían a ninguna otra empresa.</li>
+      <li>No hay publicidad, ni analítica, ni cookies de terceros. La única cookie es la de tu sesión.</li>
+    </ul>
+
+    <h2>VeriFactu</h2>
+    <p>sfactura crea en cada factura emitida el registro encadenado y el código QR que pide la normativa, pero no los envía a la Agencia Tributaria: es un registro de prueba y el QR apunta a su entorno de pruebas. Los cálculos del 303 y del 130 son orientativos.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Desde <strong>Ajustes</strong> puedes descargar todos tus datos en un archivo, corregirlos y borrar tu cuenta con todo lo que contiene. Recuerda que las facturas emitidas se deben conservar durante cuatro años: descárgalas antes de borrar la cuenta.</p>
+  </main>
+</body>
+</html>

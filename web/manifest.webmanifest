@@ -1,0 +1,20 @@
+{
+  "name": "sfactura",
+  "short_name": "sfactura",
+  "description": "Fotografía tus tiques y la IA los lee. Emite tus facturas en segundos.",
+  "lang": "es",
+  "start_url": "/#/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "icons": [
+    { "src": "/iconos/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/iconos/512-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Fotografiar un gasto", "url": "/#/camara" },
+    { "name": "Nueva factura", "url": "/#/facturas/nueva" }
+  ]
+}

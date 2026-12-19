@@ -1,0 +1,25 @@
+[Unit]
+Description=sfactura: facturas de gasto leídas con IA y facturas en segundos (SBD embebido en /srv/sfactura/datos)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sfactura
+WorkingDirectory=/srv/sfactura/app
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /srv/sfactura/app/servidor.py --host 127.0.0.1 --puerto 8114 --datos /srv/sfactura/datos --publico
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/sfactura/datos
+PrivateTmp=true
+UMask=0077
+# el OCR (Tesseract y poppler) corre en procesos hijos con sus propios límites
+MemoryMax=1500M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target
